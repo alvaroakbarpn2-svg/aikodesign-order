@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AikoDesign - Jasa Desain Grafis Premium v6.0 (Real-Time)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color:  #F8F8FF;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .toast-animate-in {
+            animation: toastIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .toast-animate-out {
+            animation: toastOut 0.3s ease-in forwards;
+        }
+        @keyframes toastIn {
+            from { transform: translateY(-20px) scale(0.95); opacity: 0; }
+            to { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        @keyframes toastOut {
+            from { transform: translateY(0) scale(1); opacity: 1; }
+            to { transform: translateY(-15px) scale(0.95); opacity: 0; }
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background:  #E6E6FA;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="pb-24 text-slate-800 overflow-x-hidden relative">
+
+    <div id="toast-container" class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] w-full max-w-sm px-4 pointer-events-none flex flex-col gap-2"></div>
+
+    <header class="bg-white/80 backdrop-blur-md sticky top-0 z-40 border-b border-slate-100 px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center gap-2">
+            <div class="w-9 h-9 bg-indigo-600 rounded-xl flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-indigo-200">A</div>
+            <span class="text-xl font-bold tracking-tight text-slate-900">Aikoo<span class="text-indigo-600">Design</span></span>
+        </div>
+        <div class="flex items-center gap-3">
+            <span id="admin-status-badge" class="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-lg hidden">
+                <i class="fa-solid fa-user-shield text-amber-500 mr-1"></i> Mode Admin
+            </span>
+            <button onclick="toggleSidebarMenu()" class="w-10 h-10 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 flex items-center justify-center transition-all active:scale-90 cursor-pointer">
+                <i class="fa-solid fa-bars text-lg"></i>
+            </button>
+        </div>
+    </header>
+
+    <div id="sidebar-menu" class="fixed inset-0 z-50 pointer-events-none hidden">
+        <div id="sidebar-backdrop" onclick="toggleSidebarMenu()" class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm opacity-0 transition-opacity duration-300 pointer-events-auto"></div>
+        <div id="sidebar-content" class="absolute right-0 top-0 bottom-0 w-72 bg-white p-6 shadow-2xl transform translate-x-full transition-transform duration-300 ease-out pointer-events-auto flex flex-col justify-between">
+            <div>
+                <div class="flex justify-between items-center mb-8">
+                    <span class="font-bold text-slate-900">Menu Navigasi</span>
+                    <button onclick="toggleSidebarMenu()" class="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 hover:text-slate-600 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="space-y-3" id="auth-menu-options"></div>
+            </div>
+            <div class="text-center text-[10px] text-slate-400">AikooDesign Dashboard v1.0 &copy; 2026</div>
+        </div>
+    </div>
+
+    <main class="max-w-md mx-auto px-4 pt-6 fade-in">
+        <div class="bg-gradient-to-br from-indigo-600 to-purple-700 rounded-3xl p-6 text-white mb-6 shadow-xl shadow-indigo-100 relative overflow-hidden group">
+            <div class="absolute -right-10 -top-10 w-32 h-32 bg-white/10 rounded-full blur-xl group-hover:scale-120 transition-transform duration-500"></div>
+            <span class="bg-white/20 text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">Katalog Kreatif</span>
+            <h1 class="text-2xl font-bold mt-3 leading-tight">Upgrade Tampilan Brand Kamu Sekarang!</h1>
+            <p class="text-indigo-100 text-xs mt-2 font-light">Ketuk foto produk untuk melihat detail lebih jelas.</p>
+        </div>
+
+        <div id="admin-quick-panel" class="mb-6 hidden">
+            <button onclick="openAdminPanelModal()" class="w-full bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold py-3 px-4 rounded-2xl text-xs shadow-md flex items-center justify-center gap-2 cursor-pointer hover:from-amber-600 hover:to-orange-600 transition-all">
+                <i class="fa-solid fa-sliders-up text-sm"></i> BUKA PANEL KONTROL ADMIN (PROMO & PRODUK)
+            </button>
+        </div>
+
+        <div id="home-page" class="page-content">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-bold text-slate-900">Katalog Desain</h2>
+                <span class="text-xs text-indigo-600 font-semibold bg-indigo-50 px-2.5 py-1 rounded-full" id="product-count">0 Desain</span>
+            </div>
+            <div class="grid grid-cols-1 gap-4" id="product-list"></div>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <div id="image-viewer-modal" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-50 flex items-center justify-center hidden p-4" onclick="closeImageViewer()">
+        <button class="absolute top-6 right-6 w-12 h-12 rounded-full bg-white/10 text-white hover:bg-white/20 flex items-center justify-center text-xl cursor-pointer">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="max-w-3xl max-h-[80vh] rounded-2xl overflow-hidden shadow-2xl bg-slate-900 flex items-center justify-center" onclick="event.stopPropagation()">
+            <img id="viewer-large-img" src="" class="max-w-full max-h-[80vh] object-contain transition-transform duration-300 hover:scale-105">
+        </div>
+    </div>
+
+    <div id="instant-checkout-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center hidden px-0 sm:px-4">
+        <div class="bg-white w-full max-w-sm rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl max-h-[92vh] overflow-y-auto transition-all transform duration-300">
+            <div id="checkout-selection-view">
+                <div class="flex justify-between items-center mb-4 pb-2 border-b border-slate-100">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Pembayaran Instan</h3>
+                        <p class="text-[11px] text-slate-400">Selesaikan pesanan kilat Anda</p>
+                    </div>
+                    <button onclick="closeInstantCheckout()" class="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 hover:text-slate-600 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="flex gap-3 bg-slate-50 p-3 rounded-2xl mb-4 items-center">
+                    <img id="inst-prod-img" src="" class="w-12 h-12 object-cover rounded-xl bg-white border border-slate-100 cursor-pointer" onclick="openImageViewer(this.src)">
+                    <div class="flex-1 min-w-0">
+                        <h4 id="inst-prod-title" class="text-xs font-bold text-slate-800 truncate">Nama Desain</h4>
+                        <div id="inst-prod-price-area" class="mt-0.5"></div>
+                    </div>
+                </div>
+
+                <div class="mb-5 bg-slate-50 border border-slate-200/60 p-3 rounded-2xl">
+                    <label class="text-[10px] font-bold text-slate-500 block mb-1.5 px-0.5"><i class="fa-solid fa-ticket text-indigo-600 mr-1"></i>Punya Kode Promo Toko?</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="checkout-promo-input" placeholder="Masukkan kode promo" class="flex-1 px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs uppercase font-bold tracking-wider outline-none focus:border-indigo-500">
+                        <button onclick="applyPromoCode()" id="btn-apply-promo" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 rounded-xl text-xs cursor-pointer transition-colors">Terapkan</button>
+                    </div>
+                    <div id="promo-status-msg" class="text-[10px] mt-1.5 font-semibold hidden"></div>
+                </div>
+
+                <div class="space-y-2 mb-6">
+                    <label class="text-xs font-bold text-slate-500 block mb-1 px-1">Pilih Metode Pembayaran :</label>
+                    <label class="border border-indigo-200 bg-indigo-50/40 p-3.5 rounded-xl flex items-center justify-between cursor-pointer hover:bg-indigo-50/80">
+                        <div class="flex items-center gap-3">
+                            <input type="radio" name="instant-payment" value="QRIS" checked class="accent-indigo-600 w-4 h-4">
+                            <span class="text-xs font-bold text-slate-800"><i class="fa-solid fa-qrcode text-indigo-600 mr-2 text-sm"></i>QRIS (E-Wallet & Bank)</span>
+                        </div>
+                    </label>
+                    <label class="border border-slate-200 p-3.5 rounded-xl flex items-center justify-between cursor-pointer hover:border-indigo-300 hover:bg-slate-50">
+                        <div class="flex items-center gap-3">
+                            <input type="radio" name="instant-payment" value="DANA" class="accent-indigo-600 w-4 h-4">
+                            <span class="text-xs font-bold text-slate-800"><i class="fa-solid fa-wallet text-sky-500 mr-2 text-sm"></i>DANA Transfer</span>
+                        </div>
+                    </label>
+                </div>
+                <button onclick="submitInstantPayment()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl text-sm shadow-lg shadow-indigo-100 transition-all cursor-pointer">Konfirmasi & Bayar</button>
+            </div>
+
+            <div id="checkout-invoice-view" class="hidden text-center py-2">
+                <h3 class="text-base font-bold text-slate-900 mb-1">Selesaikan Pembayaran</h3>
+                <div id="invoice-total-area" class="mb-4"></div>
+                <div id="invoice-detail-content" class="w-full bg-slate-50 rounded-2xl p-4 mb-5 border border-slate-100 flex flex-col items-center justify-center"></div>
+                <button onclick="showOrderForm()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl text-sm shadow-lg shadow-indigo-100 transition-all cursor-pointer">Saya Sudah Bayar</button>
+                <button onclick="backToSelection()" class="mt-2 text-[11px] font-medium text-slate-400 hover:text-slate-600 cursor-pointer">Ganti Metode / Kode Promo</button>
+            </div>
+
+            <div id="checkout-form-view" class="hidden">
+                <div class="border-b border-slate-100 pb-2 mb-4">
+                    <h3 class="text-base font-bold text-slate-900">Format Data Pesanan</h3>
+                    <p class="text-[11px] text-slate-400">Lengkapi data produksi berikut</p>
+                </div>
+                <div class="space-y-3 mb-5">
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-500 block mb-1">Nama Lengkap :</label>
+                        <input type="text" id="form-customer-name" placeholder="cth: Aiko Ganteng" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-indigo-500 font-medium">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-500 block mb-1">Nomor Whatsapp Aktif :</label>
+                        <input type="number" id="form-customer-wa" placeholder="cth: 0887437446812" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-indigo-500 font-medium">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-500 block mb-1">Request Warna Desain :</label>
+                        <input type="text" id="form-design-color" placeholder="cth: Hitam Gold" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-indigo-500 font-medium">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-500 block mb-1">Nama / Judul Desain dipesan :</label>
+                        <input type="text" id="form-design-title" readonly class="w-full px-3.5 py-2 bg-slate-100 border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 outline-none">
+                    </div>
+                </div>
+                <button onclick="sendOrderToWhatsapp()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm shadow-md shadow-emerald-100 transition-all cursor-pointer flex items-center justify-center gap-2">
+                    <i class="fa-brands fa-whatsapp text-base"></i> Konfirmasi Pesanan via WA
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="auth-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-50 flex items-center justify-center hidden px-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl relative border border-slate-100 overflow-hidden">
+            <button onclick="closeAuthModal()" class="absolute right-4 top-4 w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 hover:text-slate-600 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            <div class="space-y-4">
+                <div class="text-center pb-2">
+                    <div class="w-12 h-12 bg-slate-100 text-slate-800 rounded-2xl flex items-center justify-center text-xl mx-auto mb-3 shadow-sm"><i class="fa-solid fa-user-shield text-amber-500"></i></div>
+                    <h3 class="text-lg font-bold text-slate-900">Otoritas Pengelola</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">Masuk menggunakan kredensial (aiko / owner).</p>
+                </div>
+                <div class="space-y-3">
+                    <div class="relative">
+                        <i class="fa-solid fa-shield absolute left-4 top-3.5 text-slate-400 text-xs"></i>
+                        <input type="text" id="admin-id" class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none" placeholder="ID Admin">
+                    </div>
+                    <div class="relative">
+                        <i class="fa-solid fa-key absolute left-4 top-3.5 text-slate-400 text-xs"></i>
+                        <input type="password" id="admin-pass" class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none" placeholder="Password Keamanan">
+                    </div>
+                </div>
+                <button onclick="submitAdminLogin()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl text-xs shadow-lg transition-all cursor-pointer">
+                    Masuk Dashboard Admin
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="admin-panel-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-50 flex items-center justify-center hidden px-4">
+        <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl relative border border-slate-100 max-h-[90vh] overflow-y-auto">
+            <button onclick="closeAdminPanelModal()" class="absolute right-4 top-4 w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 hover:text-slate-600 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+
+            <div class="border-b border-slate-100 pb-3 mb-4">
+                <h3 class="text-base font-bold text-slate-900"><i class="fa-solid fa-folder-plus text-amber-500 mr-1"></i> Panel Pengendali Toko</h3>
+                <p class="text-[11px] text-slate-400">Kelola database katalog produk dan manajemen kode voucher promo.</p>
+            </div>
+
+            <div class="flex gap-2 mb-4 bg-slate-100 p-1.5 rounded-xl">
+                <button onclick="switchAdminTab('product')" id="tab-btn-product" class="flex-1 text-center py-2 text-xs font-bold rounded-lg cursor-pointer bg-white text-slate-900 shadow-xs transition-all">Manajemen Produk</button>
+                <button onclick="switchAdminTab('promo')" id="tab-btn-promo" class="flex-1 text-center py-2 text-xs font-bold rounded-lg cursor-pointer text-slate-500 hover:text-slate-800 transition-all">Manajemen Promo</button>
+            </div>
+
+            <div id="admin-sector-product" class="space-y-4">
+                <div class="space-y-3 bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                    <span class="text-xs font-bold text-indigo-600 block mb-1"><i class="fa-solid fa-plus-circle mr-1"></i> Input Produk Baru</span>
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-500 block mb-1">Judul / Nama Desain Grafis:</label>
+                        <input type="text" id="adm-in-title" placeholder="Contoh: Banner Spanduk Kuliner Premium" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="text-[10px] font-bold text-slate-500 block mb-1">Harga Dasar (Rp):</label>
+                            <input type="number" id="adm-in-price" placeholder="Contoh: 50000" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold text-slate-500 block mb-1">Kategori / Tag:</label>
+                            <input type="text" id="adm-in-tag" placeholder="Contoh: Banner, Logo" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-500 block mb-1">Atur Diskon Aplikasi (%):</label>
+                        <input type="number" id="adm-in-discount" placeholder="Contoh: 10" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none">
+                    </div>
+                    
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-500 block mb-1"><i class="fa-solid fa-image text-indigo-500 mr-1"></i>Foto Produk (Pilih dari Galeri HP/Laptop):</label>
+                        <div class="flex items-center gap-2 bg-white p-2 rounded-xl border border-slate-200">
+                            <input type="file" id="adm-in-file" accept="image/*" class="text-xs block w-full file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[10px] file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
+                        </div>
+                        <p class="text-[9px] text-slate-400 mt-1">*Kosongkan jika ingin menggunakan gambar default template toko otomatis.</p>
+                    </div>
+
+                    <div class="flex items-center gap-2 pt-1">
+                        <input type="checkbox" id="adm-in-bestseller" class="w-4 h-4 accent-indigo-600">
+                        <label for="adm-in-bestseller" class="text-xs font-bold text-slate-700 cursor-pointer"><i class="fa-solid fa-crown text-amber-500 mr-1"></i> Item BEST SELLER</label>
+                    </div>
+                    <button onclick="addProductFromPanel()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-xs transition-all mt-2 cursor-pointer shadow-sm">
+                        Simpan & Daftarkan ke Katalog
+                    </button>
+                </div>
+
+                <div>
+                    <span class="text-xs font-bold text-slate-800 block mb-2"><i class="fa-solid fa-list-check mr-1"></i> Daftar Produk Aktif & Kontrol Cepat</span>
+                    <div id="admin-product-control-list" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+
+            <div id="admin-sector-promo" class="space-y-4 hidden">
+                <div class="space-y-3 bg-amber-50/60 p-4 rounded-2xl border border-amber-200/60">
+                    <span class="text-xs font-bold text-amber-800 block mb-1"><i class="fa-solid fa-ticket-plus mr-1"></i> Tambahkan Kode Promo Baru</span>
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-500 block mb-1">Kode Voucher Promo (Kapital/Unik):</label>
+                        <input type="text" id="adm-promo-code" placeholder="Contoh: HEMATKREATIF" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold uppercase tracking-wider focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-500 block mb-1">Nominal Potongan Harga Langsung (Rp):</label>
+                        <input type="number" id="adm-promo-value" placeholder="Contoh: 15000" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none">
+                    </div>
+                    <button onclick="addPromoCodeFromPanel()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 rounded-xl text-xs transition-all mt-1 cursor-pointer shadow-sm">
+                        Terbitkan Kode Promo Voucher
+                    </button>
+                </div>
+
+                <div>
+                    <span class="text-xs font-bold text-slate-800 block mb-2"><i class="fa-solid fa-tags mr-1"></i> Daftar Voucher Promo Aktif</span>
+                    <div id="admin-promo-control-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <footer class="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-md border-t border-slate-100 py-4 z-40 text-center text-xs font-semibold text-slate-400">
+        AikooDesign &copy; 2026 - Pengadaan Kreatif Instan Terpercaya
+    </footer>
+
+    <script>
+        const WHATSAPP_ADMIN_NUMBER = "62887437446812";
+        
+        // 🚀 URL FIREBASE SUDAH TERPASANG DAN DISESUAIKAN SECARA OTOMATIS
+        const FIREBASE_DB_URL = "https://aikodesign-e9571-default-rtdb.asia-southeast1.firebasedatabase.app/";
+
+        const DEFAULT_PLACEHOLDER_IMAGE = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='500' height='400' viewBox='0 0 500 400'><rect width='100%' height='100%' fill='%23e2e8f0'/><circle cx='250' cy='180' r='60' fill='%234f46e5' opacity='0.2'/><path d='M210 230 L290 230 L250 150 Z' fill='%234f46e5'/><text x='50%27 y='80%27 dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='18' fill='%2364748b'>AikoDesign Premium Craft</text><text x='50%27 y='320%27 dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='12' fill='%2394a3b8'>Ketuk Pesan Untuk Kustomisasi</text></svg>";
+
+        let products = [];
+        let promos = [];
+        let isAdminLoggedIn = localStorage.getItem('isAdminActive') === 'true';
+        
+        let activeInstantProduct = null; 
+        let appliedPromoData = null;
+        let selectedPaymentMethod = "";
+
+        // TOAST NOTIFICATION SYSTEM
+        function showCustomToast(type, title, message) {
+            const container = document.getElementById('toast-container');
+            let bgClass = "bg-white/90 border-red-100 text-red-900";
+            let iconClass = "fa-solid fa-circle-xmark text-red-500 bg-red-50";
+            
+            if (type === 'success') {
+                bgClass = "bg-white/90 border-emerald-100 text-emerald-900";
+                iconClass = "fa-solid fa-circle-check text-emerald-500 bg-emerald-50";
+            } else if (type === 'info') {
+                bgClass = "bg-white/90 border-indigo-100 text-indigo-900";
+                iconClass = "fa-solid fa-circle-info text-indigo-500 bg-indigo-50";
+            }
+
+            const toast = document.createElement('div');
+            toast.className = `w-full ${bgClass} border backdrop-blur-xl p-4 rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.08)] flex gap-3 items-start pointer-events-auto toast-animate-in`;
+            toast.innerHTML = `
+                <div class="w-8 h-8 rounded-xl flex items-center justify-center text-base shrink-0 ${iconClass}"></div>
+                <div class="flex-1 min-w-0 pt-0.5">
+                    <h4 class="text-xs font-bold leading-tight">${title}</h4>
+                    <p class="text-[11px] text-slate-500 font-medium mt-0.5 leading-relaxed">${message}</p>
+                </div>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.remove('toast-animate-in');
+                toast.classList.add('toast-animate-out');
+                toast.addEventListener('animationend', () => toast.remove());
+            }, 3500);
+        }
+
+        // QUICK VIEW IMAGE PREVIEW
+        function openImageViewer(src) {
+            document.getElementById('viewer-large-img').src = src;
+            document.getElementById('image-viewer-modal').classList.remove('hidden');
+        }
+        function closeImageViewer() { document.getElementById('image-viewer-modal').classList.add('hidden'); }
+
+        // STREAM DATA REALTIME
+        function listenToRealtimeDatabase() {
+            // Stream Produk
+            const productSource = new EventSource(`${FIREBASE_DB_URL}products.json`);
+            productSource.addEventListener('put', function(e) {
+                const data = JSON.parse(e.data);
+                if (data && data.data) {
+                    products = Object.keys(data.data).map(key => ({
+                        firebaseKey: key,
+                        ...data.data[key]
+                    }));
+                } else {
+                    products = [];
+                }
+                renderProducts();
+                if(isAdminLoggedIn) renderAdminControlList();
+            });
+
+            // Stream Promo
+            const promoSource = new EventSource(`${FIREBASE_DB_URL}promos.json`);
+            promoSource.addEventListener('put', function(e) {
+                const data = JSON.parse(e.data);
+                if (data && data.data) {
+                    promos = Object.keys(data.data).map(key => ({
+                        firebaseKey: key,
+                        ...data.data[key]
+                    }));
+                } else {
+                    promos = [];
+                }
+                if(isAdminLoggedIn) renderAdminPromoList();
+            });
+        }
+
+        // AKSI FIREBASE CLOUD
+        function cloudInsertProduct(newProduct) {
+            fetch(`${FIREBASE_DB_URL}products.json`, {
+                method: 'POST',
+                body: JSON.stringify(newProduct)
+            })
+            .then(() => showCustomToast('success', 'Katalog Diperbarui', 'Produk sukses tersimpan ke cloud secara real-time.'))
+            .catch(() => showCustomToast('error', 'Koneksi Error', 'Gagal sinkronisasi data cloud.'));
+        }
+
+        function cloudDeleteProduct(firebaseKey) {
+            fetch(`${FIREBASE_DB_URL}products/${firebaseKey}.json`, {
+                method: 'DELETE'
+            })
+            .then(() => showCustomToast('info', 'Produk Dihapus', 'Katalog telah diperbarui secara global.'))
+            .catch(() => showCustomToast('error', 'Koneksi Error', 'Gagal menghapus data cloud.'));
+        }
+
+        function cloudUpdateProduct(firebaseKey, updatedFields) {
+            fetch(`${FIREBASE_DB_URL}products/${firebaseKey}.json`, {
+                method: 'PATCH',
+                body: JSON.stringify(updatedFields)
+            })
+            .catch(() => showCustomToast('error', 'Koneksi Error', 'Gagal memperbarui status data cloud.'));
+        }
+
+        function cloudInsertPromo(newPromo) {
+            fetch(`${FIREBASE_DB_URL}promos.json`, {
+                method: 'POST',
+                body: JSON.stringify(newPromo)
+            })
+            .then(() => showCustomToast('success', 'Promo Aktif', 'Kode voucher telah dipublikasikan global.'))
+            .catch(() => showCustomToast('error', 'Koneksi Error', 'Gagal mempublikasikan voucher.'));
+        }
+
+        function cloudDeletePromo(firebaseKey) {
+            fetch(`${FIREBASE_DB_URL}promos/${firebaseKey}.json`, {
+                method: 'DELETE'
+            })
+            .catch(() => showCustomToast('error', 'Koneksi Error', 'Gagal menghapus voucher di cloud.'));
+        }
+
+        function switchAdminTab(tabName) {
+            const btnProduct = document.getElementById('tab-btn-product');
+            const btnPromo = document.getElementById('tab-btn-promo');
+            const sectorProduct = document.getElementById('admin-sector-product');
+            const sectorPromo = document.getElementById('admin-sector-promo');
+
+            if (tabName === 'product') {
+                btnProduct.className = "flex-1 text-center py-2 text-xs font-bold rounded-lg cursor-pointer bg-white text-slate-900 shadow-sm transition-all";
+                btnPromo.className = "flex-1 text-center py-2 text-xs font-bold rounded-lg cursor-pointer text-slate-500 hover:text-slate-800 transition-all";
+                sectorProduct.classList.remove('hidden');
+                sectorPromo.classList.add('hidden');
+                renderAdminControlList();
+            } else {
+                btnPromo.className = "flex-1 text-center py-2 text-xs font-bold rounded-lg cursor-pointer bg-white text-slate-900 shadow-sm transition-all";
+                btnProduct.className = "flex-1 text-center py-2 text-xs font-bold rounded-lg cursor-pointer text-slate-500 hover:text-slate-800 transition-all";
+                sectorProduct.classList.add('hidden');
+                sectorPromo.classList.remove('hidden');
+                renderAdminPromoList();
+            }
+        }
+
+        function updateAuthUI() {
+            const statusBadge = document.getElementById('admin-status-badge');
+            const quickPanel = document.getElementById('admin-quick-panel');
+            const authMenuContainer = document.getElementById('auth-menu-options');
+
+            if (isAdminLoggedIn) {
+                statusBadge.classList.remove('hidden');
+                quickPanel.classList.remove('hidden');
+                authMenuContainer.innerHTML = `
+                    <div class="p-4 bg-amber-50 text-amber-800 border border-amber-200 rounded-2xl mb-4 text-xs font-semibold">
+                        <i class="fa-solid fa-shield-check mr-1"></i> Status: Terverifikasi Admin
+                    </div>
+                    <button onclick="openAdminPanelModal()" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm hover:bg-slate-200 transition-all cursor-pointer mb-2">
+                        <i class="fa-solid fa-sliders-up text-amber-500"></i> Panel Kontrol Toko
+                    </button>
+                    <button onclick="handleAdminLogout()" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-red-50 text-red-600 font-semibold text-sm hover:bg-red-100 transition-all cursor-pointer">
+                        <i class="fa-solid fa-right-from-bracket text-base"></i> Keluar (Logout Admin)
+                    </button>
+                `;
+            } else {
+                statusBadge.classList.add('hidden');
+                quickPanel.classList.add('hidden');
+                authMenuContainer.innerHTML = `
+                    <button onclick="openAuthModal()" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-slate-900 text-white font-semibold text-sm hover:bg-slate-800 transition-all cursor-pointer">
+                        <i class="fa-solid fa-user-shield text-base text-amber-500"></i> Masuk Sebagai Admin
+                    </button>
+                `;
+            }
+        }
+
+        function toggleSidebarMenu() {
+            const menu = document.getElementById('sidebar-menu');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            const content = document.getElementById('sidebar-content');
+            if (menu.classList.contains('hidden')) {
+                menu.classList.remove('hidden');
+                setTimeout(() => { backdrop.classList.remove('opacity-0'); content.classList.remove('translate-x-full'); }, 10);
+            } else {
+                backdrop.classList.add('opacity-0'); content.classList.add('translate-x-full');
+                setTimeout(() => menu.classList.add('hidden'), 300);
+            }
+        }
+
+        function openAuthModal() { toggleSidebarMenu(); document.getElementById('auth-modal').classList.remove('hidden'); }
+        function closeAuthModal() { document.getElementById('auth-modal').classList.add('hidden'); }
+
+        function submitAdminLogin() {
+            const id = document.getElementById('admin-id').value.trim();
+            const pass = document.getElementById('admin-pass').value.trim();
+            if (id === 'admin' && pass === 'admin') {
+                isAdminLoggedIn = true;
+                localStorage.setItem('isAdminActive', 'true');
+                closeAuthModal(); updateAuthUI();
+                renderAdminControlList();
+                showCustomToast('success', 'Akses Diizinkan', 'Selamat datang kembali, Admin!');
+            } else {
+                showCustomToast('error', 'Otorisasi Gagal', 'ID Kredensial atau Password pengelola salah!');
+            }
+        }
+
+        function handleAdminLogout() {
+            if (confirm('Keluar dari mode Manajemen Admin?')) {
+                isAdminLoggedIn = false;
+                localStorage.setItem('isAdminActive', 'false');
+                updateAuthUI(); toggleSidebarMenu();
+                showCustomToast('info', 'Sesi Berakhir', 'Dashboard dinonaktifkan.');
+            }
+        }
+
+        // MANAGEMENT PROMO
+        function addPromoCodeFromPanel() {
+            const codeInput = document.getElementById('adm-promo-code').value.trim().toUpperCase();
+            const valueInput = parseInt(document.getElementById('adm-promo-value').value);
+
+            if(!codeInput || !valueInput) {
+                showCustomToast('error', 'Data Belum Lengkap', 'Nama Kode Promo dan Nominal wajib diisi!');
+                return;
+            }
+            if(promos.some(p => p.code === codeInput)) {
+                showCustomToast('error', 'Kode Promo Gagal', 'Kode Voucher tersebut sudah aktif!');
+                return;
+            }
+
+            cloudInsertPromo({ code: codeInput, value: valueInput });
+            document.getElementById('adm-promo-code').value = "";
+            document.getElementById('adm-promo-value').value = "";
+        }
+
+        function deletePromoCodeItem(firebaseKey, code) {
+            if(confirm(`Hapus voucher promo "${code}"?`)) {
+                cloudDeletePromo(firebaseKey);
+                showCustomToast('info', 'Voucher Dihapus', `Kode Promo "${code}" dimatikan.`);
+            }
+        }
+
+        function renderAdminPromoList() {
+            const container = document.getElementById('admin-promo-control-list'); container.innerHTML = "";
+            if(promos.length === 0) return container.innerHTML = `<div class="text-center text-xs text-slate-400 py-4">Belum ada kode promo aktif.</div>`;
+            promos.forEach(p => {
+                container.innerHTML += `
+                    <div class="bg-white border border-slate-200 rounded-xl p-3 flex justify-between items-center shadow-xs">
+                        <div>
+                            <span class="text-xs font-black bg-amber-100 text-amber-800 px-2.5 py-1 rounded-md tracking-wider">${p.code}</span>
+                            <p class="text-[11px] font-bold text-slate-700 mt-1.5">Potongan: -Rp ${p.value.toLocaleString('id-ID')}</p>
+                        </div>
+                        <button onclick="deletePromoCodeItem('${p.firebaseKey}', '${p.code}')" class="text-[10px] bg-red-50 text-red-600 font-bold px-3 py-1.5 rounded-lg cursor-pointer">Hapus</button>
+                    </div>`;
+            });
+        }
+
+        function openAdminPanelModal() {
+            if(!document.getElementById('sidebar-menu').classList.contains('hidden')) { toggleSidebarMenu(); }
+            document.getElementById('admin-panel-modal').classList.remove('hidden');
+            switchAdminTab('product');
+        }
+        function closeAdminPanelModal() { document.getElementById('admin-panel-modal').classList.add('hidden'); }
+
+        function addProductFromPanel() {
+            const title = document.getElementById('adm-in-title').value.trim();
+            const price = parseInt(document.getElementById('adm-in-price').value);
+            const tag = document.getElementById('adm-in-tag').value.trim();
+            const discount = parseInt(document.getElementById('adm-in-discount').value) || 0;
+            const isBestSeller = document.getElementById('adm-in-bestseller').checked;
+            const fileInput = document.getElementById('adm-in-file');
+
+            if(!title || !price || !tag) {
+                showCustomToast('error', 'Gagal Input', 'Kolom nama desain, harga dasar, dan tag tidak boleh kosong!');
+                return;
+            }
+
+            const commitProductRegistration = (finalImageSrc) => {
+                const newProduct = { id: Date.now(), title, price, tag, isBestSeller, discount, image: finalImageSrc };
+                cloudInsertProduct(newProduct);
+
+                document.getElementById('adm-in-title').value = "";
+                document.getElementById('adm-in-price').value = "";
+                document.getElementById('adm-in-tag').value = "";
+                document.getElementById('adm-in-discount').value = "";
+                document.getElementById('adm-in-file').value = "";
+                document.getElementById('adm-in-bestseller').checked = false;
+            };
+
+            if(fileInput.files && fileInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    commitProductRegistration(e.target.result);
+                };
+                reader.readAsDataURL(fileInput.files[0]);
+            } else {
+                commitProductRegistration(DEFAULT_PLACEHOLDER_IMAGE);
+            }
+        }
+
+        function toggleBestSellerItem(firebaseKey) {
+            let prod = products.find(p => p.firebaseKey === firebaseKey);
+            if(prod) { cloudUpdateProduct(firebaseKey, { isBestSeller: !prod.isBestSeller }); }
+        }
+
+        function updateDiscountItem(firebaseKey) {
+            let prod = products.find(p => p.firebaseKey === firebaseKey);
+            if(prod) {
+                let newDisc = prompt(`Atur persen diskon baru untuk "${prod.title}" (%):`, prod.discount || 0);
+                if(newDisc !== null) { cloudUpdateProduct(firebaseKey, { discount: parseInt(newDisc) || 0 }); }
+            }
+        }
+
+        function deleteProductItem(firebaseKey) {
+            if(confirm('Hapus produk ini dari katalog selamanya?')) {
+                cloudDeleteProduct(firebaseKey);
+            }
+        }
+
+        function renderAdminControlList() {
+            const container = document.getElementById('admin-product-control-list'); container.innerHTML = "";
+            if(products.length === 0) return container.innerHTML = `<div class="text-center text-xs text-slate-400 py-4">Belum ada barang di katalog.</div>`;
+            products.forEach(prod => {
+                let currentDiscountBadge = prod.discount > 0 ? `${prod.discount}%` : '0%';
+                container.innerHTML += `
+                    <div class="bg-white border border-slate-200 rounded-xl p-3 flex flex-col gap-2 shadow-xs">
+                        <div class="flex gap-2 items-center">
+                            <img src="${prod.image}" class="w-10 h-10 object-cover rounded-lg border cursor-pointer" onclick="openImageViewer(this.src)">
+                            <div class="flex-1 min-w-0">
+                                <h4 class="text-xs font-bold text-slate-800 truncate">${prod.title}</h4>
+                                <p class="text-[10px] font-semibold text-indigo-600">Rp ${prod.price.toLocaleString('id-ID')} | Disc: ${currentDiscountBadge}</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1 pt-1 border-t border-slate-100">
+                            <button onclick="toggleBestSellerItem('${prod.firebaseKey}')" class="text-[9px] bg-amber-50 text-amber-700 font-bold py-1 px-1.5 rounded-md cursor-pointer">Crown</button>
+                            <button onclick="updateDiscountItem('${prod.firebaseKey}')" class="text-[9px] bg-emerald-50 text-emerald-700 font-bold py-1 px-1.5 rounded-md cursor-pointer">Diskon</button>
+                            <button onclick="deleteProductItem('${prod.firebaseKey}')" class="text-[9px] bg-red-50 text-red-600 font-bold py-1 px-1.5 rounded-md cursor-pointer">Hapus</button>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        function renderProducts() {
+            const productList = document.getElementById('product-list');
+            document.getElementById('product-count').innerText = `${products.length} Desain`;
+            productList.innerHTML = '';
+            
+            products.forEach(prod => {
+                let hasDiscount = prod.discount > 0;
+                let finalPrice = prod.price;
+                let priceDisplay = `<div class="text-indigo-600 font-extrabold text-base">Rp ${prod.price.toLocaleString('id-ID')}</div>`;
+                let discountBadge = "";
+
+                if(hasDiscount) {
+                    finalPrice = prod.price - (prod.price * (prod.discount / 100));
+                    priceDisplay = `
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-indigo-600 font-extrabold text-base">Rp ${finalPrice.toLocaleString('id-ID')}</span>
+                            <span class="text-slate-400 font-medium text-[11px] line-through">Rp ${prod.price.toLocaleString('id-ID')}</span>
+                        </div>`;
+                    discountBadge = `<span class="absolute top-3 right-3 bg-red-500 text-white text-[9px] font-black px-2 py-0.5 rounded-md shadow-xs">DISCOUNT ${prod.discount}%</span>`;
+                }
+
+                let bestSellerBadge = (prod.isBestSeller && !hasDiscount) ? `<span class="absolute top-3 right-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-md shadow-md">BEST SELLER</span>` : '';
+                if(prod.isBestSeller && hasDiscount) { bestSellerBadge = `<span class="absolute bottom-2 left-2 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[8px] font-bold px-2 py-0.5 rounded-md shadow-md">BEST SELLER</span>`; }
+
+                productList.innerHTML += `
+                    <div class="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-xs">
+                        <div class="h-44 bg-slate-100 relative overflow-hidden group">
+                            <img src="${prod.image}" alt="${prod.title}" class="w-full h-full object-cover cursor-pointer transition-transform duration-300 group-hover:scale-105" onclick="openImageViewer(this.src)">
+                            <span class="absolute top-3 left-3 bg-white/95 backdrop-blur-md text-[10px] font-bold text-indigo-600 px-2.5 py-1 rounded-full shadow-xs">${prod.tag}</span>
+                            ${discountBadge} ${bestSellerBadge}
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-bold text-sm text-slate-900 line-clamp-2">${prod.title}</h3>
+                            <div class="mt-2">${priceDisplay}</div>
+                            <div class="mt-4">
+                                <button onclick="orderNow(${prod.id}, ${finalPrice})" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer">
+                                    <i class="fa-solid fa-bolt text-xs"></i> Pesan & Kustomisasi Sekarang
+                                </button>
+                            </div>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        function orderNow(id, baseCalculatedPrice) {
+            const product = products.find(p => p.id === id);
+            activeInstantProduct = { ...product, initialCalculatedPrice: baseCalculatedPrice, finalPriceWithPromo: baseCalculatedPrice };
+            
+            appliedPromoData = null;
+            document.getElementById('checkout-promo-input').value = "";
+            document.getElementById('checkout-promo-input').disabled = false;
+            document.getElementById('btn-apply-promo').disabled = false;
+            document.getElementById('btn-apply-promo').className = "bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 rounded-xl text-xs cursor-pointer";
+            
+            document.getElementById('promo-status-msg').classList.add('hidden');
+            document.getElementById('inst-prod-img').src = product.image;
+            document.getElementById('inst-prod-title').innerText = product.title;
+            
+            updateCheckoutPriceDisplay();
+            backToSelection();
+            document.getElementById('instant-checkout-modal').classList.remove('hidden');
+        }
+
+        function updateCheckoutPriceDisplay() {
+            const priceArea = document.getElementById('inst-prod-price-area');
+            if(appliedPromoData) {
+                priceArea.innerHTML = `
+                    <div class="flex flex-col">
+                        <span class="text-xs text-slate-400 line-through font-medium">Rp ${activeInstantProduct.initialCalculatedPrice.toLocaleString('id-ID')}</span>
+                        <span class="text-sm font-extrabold text-emerald-600">Rp ${activeInstantProduct.finalPriceWithPromo.toLocaleString('id-ID')} <span class="text-[9px] font-bold bg-emerald-50 px-1 py-0.5 rounded-sm">Promo Aktif</span></span>
+                    </div>`;
+            } else {
+                priceArea.innerHTML = `<span class="text-sm font-extrabold text-indigo-600">Rp ${activeInstantProduct.initialCalculatedPrice.toLocaleString('id-ID')}</span>`;
+            }
+        }
+
+        function applyPromoCode() {
+            const inputCode = document.getElementById('checkout-promo-input').value.trim().toUpperCase();
+            const msgArea = document.getElementById('promo-status-msg');
+
+            if(!inputCode) return showCustomToast('error', 'Gagal Terapkan', 'Isi kode voucher dahulu!');
+            const matchedPromo = promos.find(p => p.code === inputCode);
+
+            if(matchedPromo) {
+                appliedPromoData = matchedPromo;
+                let calculatedWithPromo = activeInstantProduct.initialCalculatedPrice - matchedPromo.value;
+                activeInstantProduct.finalPriceWithPromo = calculatedWithPromo < 0 ? 0 : calculatedWithPromo;
+
+                updateCheckoutPriceDisplay();
+                msgArea.innerText = `🎉 Potongan langsung Rp ${matchedPromo.value.toLocaleString('id-ID')} terpasang.`;
+                msgArea.className = "text-[10px] mt-1.5 font-bold text-emerald-600 block";
+                
+                document.getElementById('checkout-promo-input').disabled = true;
+                document.getElementById('btn-apply-promo').disabled = true;
+                document.getElementById('btn-apply-promo').className = "bg-slate-300 text-slate-500 font-bold px-4 py-2 rounded-xl text-xs cursor-not-allowed";
+                showCustomToast('success', 'Promo Berhasil', 'Diskon promo aktif.');
+            } else {
+                msgArea.innerText = "❌ Kode Promo tidak valid.";
+                msgArea.className = "text-[10px] mt-1.5 font-bold text-red-500 block";
+                showCustomToast('error', 'Promo Gagal', 'Kode Voucher salah!');
+            }
+        }
+
+        function closeInstantCheckout() { document.getElementById('instant-checkout-modal').classList.add('hidden'); }
+        function backToSelection() {
+            document.getElementById('checkout-selection-view').classList.remove('hidden');
+            document.getElementById('checkout-invoice-view').classList.add('hidden');
+            document.getElementById('checkout-form-view').classList.add('hidden');
+        }
+
+        function submitInstantPayment() {
+            selectedPaymentMethod = document.querySelector('input[name="instant-payment"]:checked').value;
+            const contentArea = document.getElementById('invoice-detail-content');
+            const totalArea = document.getElementById('invoice-total-area');
+
+            if (appliedPromoData) {
+                totalArea.innerHTML = `
+                    <p class="text-xs text-slate-400 line-through font-medium">Total Awal: Rp ${activeInstantProduct.initialCalculatedPrice.toLocaleString('id-ID')}</p>
+                    <p class="text-lg font-extrabold text-emerald-600">Total Akhir: Rp ${activeInstantProduct.finalPriceWithPromo.toLocaleString('id-ID')}</p>`;
+            } else {
+                totalArea.innerHTML = `<p class="text-lg font-extrabold text-indigo-600">Total: Rp ${activeInstantProduct.initialCalculatedPrice.toLocaleString('id-ID')}</p>`;
+            }
+
+            if (selectedPaymentMethod === 'QRIS') {
+                contentArea.innerHTML = `
+                    <p class="text-xs font-bold text-slate-700 mb-3"><i class="fa-solid fa-qrcode text-indigo-600 mr-1"></i> Scan Barcode QRIS Toko:</p>
+                    <div class="bg-white p-3 rounded-xl border border-slate-200">
+                        <img src="https://f.top4top.io/p_3817pes2v1.jpg" class="w-44 h-44 object-contain">
+                    </div>`;
+            } else if (selectedPaymentMethod === 'DANA') {
+                contentArea.innerHTML = `
+                    <div class="my-2 font-extrabold text-lg text-slate-800 tracking-wider bg-white px-4 py-2 rounded-xl border border-slate-200">0887-4374-46812</div>
+                    <p class="text-xs font-bold text-slate-700">A/N: <span class="text-sky-600">AIKOODESIGN INDONESIA</span></p>`;
+            }
+            document.getElementById('checkout-selection-view').classList.add('hidden');
+            document.getElementById('checkout-invoice-view').classList.remove('hidden');
+        }
+
+        function showOrderForm() {
+            document.getElementById('checkout-invoice-view').classList.add('hidden');
+            document.getElementById('checkout-form-view').classList.remove('hidden');
+            document.getElementById('form-design-title').value = activeInstantProduct.title;
+        }
+
+        function sendOrderToWhatsapp() {
+            const name = document.getElementById('form-customer-name').value;
+            const wa = document.getElementById('form-customer-wa').value;
+            const color = document.getElementById('form-design-color').value;
+            const designTitle = document.getElementById('form-design-title').value;
+
+            if (!name || !wa || !color) return alert('Mohon lengkapi seluruh data produksi pesanan!');
+
+            let promoTextSection = appliedPromoData ? `*Voucher Digunakan :* ${appliedPromoData.code} (-Rp ${appliedPromoData.value.toLocaleString('id-ID')})%0A` : `*Voucher Digunakan :* Tidak ada%0A`;
+            let actualPayable = appliedPromoData ? activeInstantProduct.finalPriceWithPromo : activeInstantProduct.initialCalculatedPrice;
+
+            const textMessage = `*FORMAT ORDER BARU - AIKOODESIGN*%0A` +
+                                `------------------------------------------%0A` +
+                                `*Nama Pelanggan :* ${name}%0A` +
+                                `*WhatsApp Aktif :* ${wa}%0A` +
+                                `*Produk Desain :* ${designTitle}%0A` +
+                                `*Request Warna :* ${color}%0A` +
+                                `------------------------------------------%0A` +
+                                `${promoTextSection}` +
+                                `*Metode Bayar :* Sudah Ditransfer via _${selectedPaymentMethod}_%0A` +
+                                `*Total Harga Pas :* Rp ${actualPayable.toLocaleString('id-ID')}%0A%0A` +
+                                `Halo Admin, saya sudah bayar, mohon segera diproses ya! 🙏`;
+
+            window.open(`https://api.whatsapp.com/send?phone=${WHATSAPP_ADMIN_NUMBER}&text=${textMessage}`, '_blank');
+            closeInstantCheckout();
+        }
+
+        // INITIALIZER ON LOAD
+        document.addEventListener('DOMContentLoaded', () => {
+            updateAuthUI();
+            listenToRealtimeDatabase();
+        });
+    </script>
+</body>
+</html>
